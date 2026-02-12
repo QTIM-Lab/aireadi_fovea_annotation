@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fovea Annotation Tool - {{ current_user }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin: 0;
+        }
+        .user-badge {
+            background-color: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .btn-change-user {
+            background-color: #95a5a6;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .btn-change-user:hover {
+            background-color: #7f8c8d;
+        }
+        .stats {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+        .stats-row {
+            display: flex;
+            gap: 30px;
+        }
+        .stat-item {
+            font-size: 16px;
+        }
+        .stat-value {
+            font-weight: bold;
+            color: #2980b9;
+        }
+        .progress-bar {
+            margin-top: 10px;
+            background-color: #ddd;
+            border-radius: 4px;
+            height: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #27ae60;
+            transition: width 0.3s;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #e8f4f8;
+        }
+        .center {
+            text-align: center;
+        }
+        .annotated-yes {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .annotated-no {
+            color: #95a5a6;
+        }
+        .filter-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-group label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        .volume-link {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .volume-link:hover {
+            text-decoration: underline;
+        }
+        .comment-preview {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+            color: #666;
+        }
+        .annotated-by {
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <h1>Fovea Annotation Tool - Test Set</h1>
+        <div>
+            <span class="user-badge">{{ current_user }}</span>
+            <a href="/aireadi_fovea_annotation/users" class="btn-change-user">Change User</a>
+        </div>
+    </div>
+    
+    <div class="stats">
+        <div class="stats-row">
+            <div class="stat-item">
+                Your Volumes: <span class="stat-value">{{ total_count }}</span>
+            </div>
+            <div class="stat-item">
+                Annotated: <span class="stat-value">{{ annotated_count }}</span>
+            </div>
+            <div class="stat-item">
+                Remaining: <span class="stat-value">{{ total_count - annotated_count }}</span>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ (annotated_count / total_count * 100) if total_count > 0 else 0 }}%"></div>
+        </div>
+    </div>
+    
+    <div class="filter-container">
+        <form method="GET" action="/aireadi_fovea_annotation/volumes">
+            <input type="hidden" name="user" value="{{ current_user }}">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="reviewed">Status:</label>
+                    <select name="reviewed" id="reviewed">
+                        <option value="all" {% if current_reviewed_filter == 'all' %}selected{% endif %}>All</option>
+                        <option value="yes" {% if current_reviewed_filter == 'yes' %}selected{% endif %}>Annotated</option>
+                        <option value="no" {% if current_reviewed_filter == 'no' %}selected{% endif %}>Not Annotated</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Apply Filter</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='/aireadi_fovea_annotation/volumes?user={{ current_user }}'">Clear</button>
+            </div>
+        </form>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Volume</th>
+                <th class="center">Annotated</th>
+                <th class="center">Fovea X</th>
+                <th class="center">Fovea Y (Slice)</th>
+                <th>Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for volume in volumes %}
+            <tr>
+                <td>
+                    <a href="/aireadi_fovea_annotation/annotate?volume={{ volume.name }}&user={{ current_user }}&reviewed={{ current_reviewed_filter }}" 
+                       class="volume-link">{{ volume.name }}</a>
+                    {% if volume.annotated_by %}
+                    <div class="annotated-by">by {{ volume.annotated_by }}</div>
+                    {% endif %}
+                </td>
+                <td class="center">
+                    {% if volume.is_annotated %}
+                    <span class="annotated-yes">✓</span>
+                    {% else %}
+                    <span class="annotated-no">—</span>
+                    {% endif %}
+                </td>
+                <td class="center">{{ volume.fovea_x if volume.fovea_x != '' else '—' }}</td>
+                <td class="center">{{ volume.fovea_y if volume.fovea_y != '' else '—' }}</td>
+                <td class="comment-preview" title="{{ volume.comment }}">
+                    {{ volume.comment if volume.comment else '—' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

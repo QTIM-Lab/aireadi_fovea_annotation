@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Select User - Fovea Annotation Tool</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 600px;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 18px;
+            margin-bottom: 50px;
+        }
+        
+        .user-cards {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .user-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 40px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #2c3e50;
+            min-width: 200px;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .user-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .user-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .user-card:nth-child(1):hover {
+            border: 3px solid #3498db;
+        }
+        
+        .user-card:nth-child(2):hover {
+            border: 3px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fovea Annotation Tool</h1>
+        <p class="subtitle">Select your user profile to begin annotation</p>
+        
+        <div class="user-cards">
+            <a href="/aireadi_fovea_annotation/volumes?user=User1" class="user-card">
+                <div class="user-icon">👤</div>
+                <div class="user-name">User 1</div>
+            </a>
+            
+            <a href="/aireadi_fovea_annotation/volumes?user=User2" class="user-card">
+                <div class="user-icon">👤</div>
+                <div class="user-name">User 2</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

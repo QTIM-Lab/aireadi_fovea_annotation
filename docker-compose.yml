@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  foveacheck_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: foveacheck_app:latest
+    container_name: foveacheck_app_container
+    working_dir: /scratch90/russ/aireadi_fovea_annotation
+    volumes:
+      - /scratch90/russ/aireadi_fovea_annotation:/scratch90/russ/aireadi_fovea_annotation
+      - /scratch90/:/scratch90
+    ports:
+      - "8086:8086"
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=development
+    stdin_open: true
+    tty: true
+    restart: always
